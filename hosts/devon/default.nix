@@ -30,6 +30,7 @@
   };
 
   networking.hostName = "devon";
+  nixpkgs.hostPlatform = "aarch64-linux";
 
   nix.gc = {
     automatic = true;

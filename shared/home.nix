@@ -6,12 +6,11 @@
   email,
   workEmail,
   keys,
+  isWork,
   ...
-}@args:
+}:
 
 let
-  isWork = args.isWork or false;
-
   herdrPackage = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # One source of truth for the plugin's identity: the manifest herdr reads and

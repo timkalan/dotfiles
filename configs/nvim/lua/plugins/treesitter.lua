@@ -47,19 +47,5 @@ return {
 				end
 			end,
 		})
-
-		-- Incremental selection keymaps using built-in treesitter
-		vim.keymap.set("n", "<M-Up>", function()
-			require("nvim-treesitter.incremental_selection").init_selection()
-		end, { desc = "Init treesitter selection" })
-		vim.keymap.set("v", "<M-Up>", function()
-			require("nvim-treesitter.incremental_selection").node_incremental()
-		end, { desc = "Expand treesitter selection" })
-		vim.keymap.set("v", "<M-Down>", function()
-			require("nvim-treesitter.incremental_selection").node_decremental()
-		end, { desc = "Shrink treesitter selection" })
-		vim.keymap.set("v", "<M-Right>", function()
-			require("nvim-treesitter.incremental_selection").scope_incremental()
-		end, { desc = "Expand to scope" })
 	end,
 }

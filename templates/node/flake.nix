@@ -23,7 +23,6 @@
             # LSPs and language servers
             tailwindcss-language-server
             vscode-langservers-extracted
-            vtsls
 
             # Formatters
             biome

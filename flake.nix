@@ -45,169 +45,68 @@
       keys = {
         identity = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINgcuYjqqJvCVfJgxCWvjRluyx6OoqdNVXUJdz2n3y5Z";
       };
+
+      darwin = {
+        builder = nix-darwin.lib.darwinSystem;
+        homeManager = home-manager.darwinModules.home-manager;
+      };
+      nixos = {
+        builder = nixpkgs.lib.nixosSystem;
+        homeManager = home-manager.nixosModules.home-manager;
+      };
+
+      mkHost =
+        platform: hostname:
+        {
+          isWork ? false,
+          homeModules ? [ ],
+        }:
+        let
+          args = {
+            inherit
+              self
+              username
+              fullName
+              email
+              workEmail
+              keys
+              inputs
+              isWork
+              ;
+          };
+        in
+        platform.builder {
+          specialArgs = args;
+          modules = [
+            ./hosts/${hostname}
+
+            platform.homeManager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "backup";
+                extraSpecialArgs = args;
+                users.${username}.imports = [ ./hosts/${hostname}/home.nix ] ++ homeModules;
+              };
+            }
+          ];
+        };
     in
     {
-      darwinConfigurations."diego" = nix-darwin.lib.darwinSystem {
-        specialArgs = {
-          inherit
-            self
-            username
-            keys
-            inputs
-            ;
-        };
-        modules = [
-          ./hosts/diego
-
-          home-manager.darwinModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "backup";
-              extraSpecialArgs = {
-                inherit
-                  username
-                  fullName
-                  email
-                  workEmail
-                  inputs
-                  keys
-                  ;
-              };
-              users.${username} = {
-                imports = [
-                  ./hosts/diego/home.nix
-                ];
-              };
-            };
-          }
-        ];
+      darwinConfigurations = {
+        diego = mkHost darwin "diego" { };
+        dagda = mkHost darwin "dagda" { isWork = true; };
       };
 
-      darwinConfigurations."dagda" = nix-darwin.lib.darwinSystem {
-        specialArgs = {
-          inherit
-            self
-            username
-            keys
-            inputs
-            ;
+      nixosConfigurations = {
+        davor = mkHost nixos "davor" {
+          homeModules = [
+            inputs.walker.homeManagerModules.default
+            inputs.zen-browser.homeModules.default
+          ];
         };
-        modules = [
-          ./hosts/dagda
-
-          home-manager.darwinModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "backup";
-              extraSpecialArgs = {
-                inherit
-                  username
-                  fullName
-                  email
-                  workEmail
-                  inputs
-                  keys
-                  ;
-                isWork = true;
-              };
-              users.${username} = {
-                imports = [
-                  ./hosts/dagda/home.nix
-                ];
-              };
-            };
-          }
-        ];
-      };
-
-      nixosConfigurations."davor" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = {
-          inherit
-            self
-            username
-            fullName
-            email
-            workEmail
-            keys
-            inputs
-            ;
-        };
-        modules = [
-          ./hosts/davor
-
-          home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "backup";
-              extraSpecialArgs = {
-                inherit
-                  username
-                  fullName
-                  email
-                  workEmail
-                  inputs
-                  keys
-                  ;
-              };
-              users.${username} = {
-                imports = [
-                  ./hosts/davor/home.nix
-                  inputs.walker.homeManagerModules.default
-                  inputs.zen-browser.homeModules.default
-                ];
-              };
-            };
-          }
-        ];
-      };
-
-      nixosConfigurations."devon" = nixpkgs.lib.nixosSystem {
-        system = "aarch64-linux";
-        specialArgs = {
-          inherit
-            self
-            username
-            fullName
-            email
-            workEmail
-            keys
-            inputs
-            ;
-        };
-        modules = [
-          ./hosts/devon
-
-          home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "backup";
-              extraSpecialArgs = {
-                inherit
-                  username
-                  fullName
-                  email
-                  workEmail
-                  inputs
-                  keys
-                  ;
-              };
-              users.${username} = {
-                imports = [
-                  ./hosts/devon/home.nix
-                ];
-              };
-            };
-          }
-        ];
+        devon = mkHost nixos "devon" { };
       };
 
       templates = {
