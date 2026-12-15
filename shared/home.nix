@@ -227,7 +227,7 @@ in
         diffRenderers = [
           {
             colorArg = "always";
-            command = "${pkgs.delta}/bin/delta --paging=never --color-only";
+            command = "${pkgs.delta}/bin/delta --paging=never --color-only --dark";
           }
         ];
       };
